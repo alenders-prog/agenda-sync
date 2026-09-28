@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Secrets en configuratie
+.env
+.env.*
+!.env.example
+
+# Opgeslagen OAuth-tokens en lokale data
+tokens/
+data/
+*.token.json
+*.pem
+*.key
+
+# Logs en OS-bestanden
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,221 @@
+Je bent mijn programmeerassistent. Bouw in deze bestaande VS Code-map een webapp met de naam Agenda Sync.
+
+Doel
+
+Ik wil een eigen eenvoudige boekingstool bouwen die mijn bestaande Google Agenda gebruikt als bron voor mijn beschikbaarheid en een aparte Outlook-agenda gebruikt als agenda die een derde persoon kan bekijken en gebruiken om afspraken te boeken.
+
+De gewenste werking is:
+
+1. Mijn bestaande Google Agenda blijft mijn primaire agenda.
+2. De applicatie leest mijn Google Agenda uit.
+3. De applicatie ziet welke momenten al bezet zijn.
+4. Ik kan zelf instellen op welke dagen en binnen welke tijden afspraken geboekt mogen worden.
+5. De applicatie berekent daaruit vrije tijdsblokken.
+6. Die beschikbare blokken worden gepubliceerd naar een aparte Outlook-agenda van Mariska.
+7. Een derde persoon gebruikt Outlook en kan deze agenda bekijken.
+8. De derde persoon moet alleen de beschikbare boekingsblokken zien en niet de inhoud van mijn privéafspraken in Google Agenda.
+9. Wanneer een beschikbaar blok wordt geboekt, moet dat als afspraak in de Outlook-agenda terechtkomen.
+10. Na een boeking mag hetzelfde tijdstip niet nogmaals beschikbaar zijn.
+11. Mijn Google Agenda moet leidend blijven voor mijn bestaande afspraken.
+
+Techniek
+
+Gebruik bij voorkeur:
+
+- Node.js
+- JavaScript
+- Express
+- Google Calendar API
+- Microsoft Graph API
+- OAuth 2.0 voor authenticatie
+- ".env" voor configuratie en secrets
+- een eenvoudige HTML/CSS/JavaScript frontend
+- een duidelijke projectstructuur die later eenvoudig uitgebreid kan worden
+
+Gebruik geen Microsoft Bookings. Ik wil de functionaliteit zelf bouwen.
+
+Belangrijke beveiliging
+
+- Zet nooit API-sleutels, OAuth-secrets, access tokens of refresh tokens rechtstreeks in de broncode.
+- Gebruik environment variables.
+- Maak een ".gitignore" met daarin ".env" en andere gevoelige bestanden.
+- Geef duidelijk aan welke OAuth-permissies nodig zijn.
+- Geef privégegevens uit mijn Google Agenda nooit weer aan de bezoeker van de boekingspagina.
+- Toon aan de bezoeker uitsluitend vrije/boekbare tijdstippen.
+- Controleer bij het daadwerkelijk boeken opnieuw of het tijdstip nog vrij is om dubbele boekingen te voorkomen.
+
+Bouwstrategie
+
+Werk gefaseerd en maak eerst een werkende minimale versie.
+
+Fase 1 — Project controleren
+
+Controleer eerst:
+
+- of Node.js geïnstalleerd is;
+- welke versie van Node.js beschikbaar is;
+- welke bestanden al in de map staan;
+- of "package.json" al bestaat;
+- of Cloud Code correct is ingesteld.
+
+Als iets ontbreekt, geef mij exact het commando of de actie die ik moet uitvoeren.
+
+Voer niet zomaar destructieve wijzigingen uit en overschrijf geen bestaande bestanden zonder mij dat eerst te melden.
+
+Fase 2 — Minimale webapp
+
+Maak een eenvoudige Express-app met:
+
+"GET /"
+
+die een eenvoudige pagina toont met:
+
+Agenda Sync werkt
+
+Zorg dat deze lokaal kan worden gestart met bijvoorbeeld:
+
+"npm start"
+
+of een vergelijkbaar duidelijk commando.
+
+Controleer vervolgens of de applicatie werkt.
+
+Fase 3 — Google Calendar
+
+Voeg daarna Google Calendar OAuth toe.
+
+Maak de applicatie geschikt om mijn Google-account veilig te autoriseren.
+
+Ik wil uiteindelijk alleen de benodigde agenda-informatie kunnen uitlezen om:
+
+- bestaande afspraken te detecteren;
+- vrije tijd te berekenen.
+
+Maak nog geen boekingsfunctionaliteit totdat het uitlezen van Google Calendar aantoonbaar werkt.
+
+Geef na deze fase duidelijk aan:
+
+- welke Google Cloud-configuratie ik moet uitvoeren;
+- welke API's ik moet activeren;
+- welke OAuth-gegevens ik moet aanmaken;
+- welke redirect URI ik moet gebruiken;
+- welke environment variables ik moet instellen.
+
+Gebruik waar mogelijk officiële Google-documentatie.
+
+Fase 4 — Beschikbaarheid berekenen
+
+Maak een configuratie waarin ik bijvoorbeeld kan aangeven:
+
+- maandag 09:00–12:00
+- dinsdag 13:00–17:00
+- woensdag niet beschikbaar
+- afspraakduur: 30 minuten
+- eventueel een buffer tussen afspraken
+
+Combineer deze regels met de bezette momenten uit Google Calendar.
+
+Maak vervolgens een functie die uitsluitend vrije tijdsblokken teruggeeft.
+
+Bijvoorbeeld:
+
+"09:00–09:30"
+"09:30–10:00"
+"11:00–11:30"
+
+Toon nooit de titel, beschrijving, locatie of andere privégegevens van mijn Google-afspraken.
+
+Fase 5 — Microsoft Graph / Outlook
+
+Voeg daarna Microsoft Graph toe.
+
+Maak een aparte Outlook-agenda met bijvoorbeeld de naam:
+
+Mariska – Beschikbaarheid
+
+Onderzoek en gebruik de juiste Microsoft Graph API's om:
+
+- de agenda te maken;
+- afspraken/events te maken;
+- bestaande events te controleren;
+- eventueel agenda-permissies te beheren.
+
+Geef exact aan:
+
+- welke Microsoft Entra ID-configuratie nodig is;
+- welke API-permissies nodig zijn;
+- welke redirect URI nodig is;
+- welke environment variables nodig zijn.
+
+Gebruik officiële Microsoft-documentatie waar mogelijk.
+
+Fase 6 — Boekingspagina
+
+Maak vervolgens een eenvoudige webpagina waarop een derde persoon bijvoorbeeld ziet:
+
+Beschikbare tijden
+
+Maandag 5 oktober
+
+09:00 — 09:30
+09:30 — 10:00
+10:30 — 11:00
+
+De bezoeker mag niet mijn volledige agenda kunnen bekijken.
+
+Laat de bezoeker een tijdstip kiezen en minimaal een naam en e-mailadres invullen.
+
+Fase 7 — Boeking
+
+Wanneer de bezoeker een tijdstip kiest:
+
+1. controleer opnieuw of het tijdstip nog vrij is;
+2. voorkom dubbele boekingen;
+3. maak een Outlook-event aan;
+4. gebruik de naam en het e-mailadres van de bezoeker;
+5. markeer het tijdstip als geboekt;
+6. toon een bevestiging.
+
+Ontwerp dit zo dat twee bezoekers die vrijwel gelijktijdig hetzelfde tijdstip kiezen niet allebei succesvol kunnen boeken.
+
+Fase 8 — Synchronisatie
+
+Zorg dat wijzigingen in mijn Google Agenda uiteindelijk worden verwerkt in de beschikbare blokken.
+
+Belangrijk:
+
+- een afspraak die in Google Agenda wordt toegevoegd moet een beschikbaar tijdstip blokkeren;
+- een geannuleerde Google-afspraak kan een tijdstip weer beschikbaar maken;
+- een door een bezoeker gemaakte Outlook-boeking moet eveneens als bezet worden beschouwd.
+
+Maak duidelijk of hiervoor polling, webhooks/push notifications of een andere methode wordt gebruikt.
+
+Werkwijze
+
+Werk stap voor stap.
+
+Begin nu uitsluitend met:
+
+1. het bestaande project inspecteren;
+2. vaststellen wat er al aanwezig is;
+3. eventueel ontbrekende Node.js-projectbestanden maken;
+4. de minimale Express-app maken;
+5. controleren dat deze lokaal start.
+
+Ga daarna pas naar Google Calendar.
+
+Geef bij iedere fase:
+
+- wat je hebt aangepast;
+- welke bestanden zijn aangemaakt of gewijzigd;
+- welke commando's ik moet uitvoeren;
+- wat ik moet testen;
+- wat het verwachte resultaat is.
+
+Als er een keuze gemaakt moet worden of als mijn toestemming nodig is, stop dan op dat punt en leg kort uit welke keuze ik moet maken.
+
+Gebruik officiële documentatie van Google en Microsoft voor API- en authenticatiekeuzes. Bouw geen nep-authenticatie of hardcoded credentials.
+
+Het einddoel is een werkende, eenvoudige zelfgebouwde boekingstool waarbij:
+
+Google Agenda → beschikbaarheid → eigen boekingslogica → Outlook-agenda → derde persoon.
