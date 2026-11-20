@@ -2,18 +2,19 @@
 // Docs: https://developers.google.com/identity/protocols/oauth2/web-server
 
 const { OAuth2Client } = require('google-auth-library');
-const { config, missingGoogleSettings } = require('../config');
+const { config } = require('../config');
 const tokenStore = require('../storage/tokenStore');
 
 let client = null;
 let credentialsLoaded = false;
+// Tijdens het inwisselen van de code vuurt de bibliotheek ook een 'tokens'-event;
+// die tokens mogen pas na controle (handleCallback) worden opgeslagen.
+let exchanging = false;
 
 function getClient() {
   if (client) return client;
-
-  const missing = missingGoogleSettings();
-  if (missing.length) {
-    throw new Error(`Google is niet geconfigureerd. Ontbrekend in .env: ${missing.join(', ')}`);
+  if (!config.google.clientId || !config.google.clientSecret) {
+    throw new Error('Google is niet geconfigureerd (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).');
   }
 
   client = new OAuth2Client({
@@ -22,9 +23,9 @@ function getClient() {
     redirectUri: config.google.redirectUri,
   });
 
-  // Google stuurt bij het verversen een nieuw access token (en soms een nieuw
-  // refresh token). Voeg dat samen met wat er al was en sla het op.
+  // Bij het verversen stuurt Google een nieuw access token; samenvoegen en opslaan.
   client.on('tokens', (tokens) => {
+    if (exchanging || !credentialsLoaded) return;
     tokenStore
       .loadTokens('google')
       .then((saved) => tokenStore.saveTokens('google', { ...(saved || {}), ...tokens }))
@@ -39,7 +40,7 @@ async function getAuthorizedClient() {
   const c = getClient();
   if (!credentialsLoaded) {
     const saved = await tokenStore.loadTokens('google');
-    if (!saved) throw new Error('Google Agenda is nog niet gekoppeld. Ga naar /auth/google.');
+    if (!saved) throw new Error('Google Agenda is nog niet gekoppeld.');
     c.setCredentials(saved);
     credentialsLoaded = true;
   }
@@ -51,32 +52,61 @@ function getAuthUrl(state) {
     access_type: 'offline', // levert een refresh token op
     prompt: 'consent', // zorgt dat het refresh token ook bij herautorisatie komt
     scope: config.google.scopes,
-    include_granted_scopes: true,
     state,
+    login_hint: config.google.expectedAccount || undefined,
   });
 }
 
+/** Wisselt de code in; geeft het e-mailadres van het gekoppelde account terug. */
 async function handleCallback(code) {
   const c = getClient();
-  const { tokens } = await c.getToken(code);
+  let tokens;
+  exchanging = true;
+  try {
+    ({ tokens } = await c.getToken(code));
+  } finally {
+    exchanging = false;
+  }
+  const ticket = await c.verifyIdToken({ idToken: tokens.id_token, audience: config.google.clientId });
+  const email = (ticket.getPayload().email || '').toLowerCase();
+
+  if (config.google.expectedAccount && email !== config.google.expectedAccount) {
+    throw Object.assign(new Error(`Gekoppeld als ${email}, verwacht ${config.google.expectedAccount}.`), {
+      code: 'WRONG_ACCOUNT',
+    });
+  }
+  const granted = (tokens.scope || '').split(' ');
+  if (!granted.includes(CALENDAR_SCOPE)) {
+    throw Object.assign(new Error('Toestemming voor de agenda is niet gegeven.'), { code: 'SCOPE_MISSING' });
+  }
+
   c.setCredentials(tokens);
   credentialsLoaded = true;
-  await tokenStore.saveTokens('google', tokens);
+  await tokenStore.saveTokens('google', { ...tokens, account: email });
+  return email;
 }
 
-async function isConnected() {
-  if (missingGoogleSettings().length) return false;
+const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events.owned';
+
+async function getStatus() {
   const saved = await tokenStore.loadTokens('google');
-  return Boolean(saved && saved.refresh_token);
+  const hasToken = Boolean(saved && saved.refresh_token);
+  const hasScope = hasToken && (saved.scope || '').split(' ').includes(CALENDAR_SCOPE);
+  return {
+    connected: hasToken && hasScope,
+    // Wel een token, maar zonder agenda-toestemming: opnieuw koppelen nodig.
+    needsReconnect: hasToken && !hasScope,
+    account: (saved && saved.account) || null,
+  };
 }
 
 async function disconnect() {
   const saved = await tokenStore.loadTokens('google');
-  if (saved && missingGoogleSettings().length === 0) {
+  if (saved) {
     try {
       await getClient().revokeToken(saved.refresh_token || saved.access_token);
     } catch (err) {
-      console.warn('Intrekken bij Google mislukt (token lokaal wel verwijderd):', err.message);
+      console.warn('Intrekken bij Google mislukt (token wel verwijderd):', err.message);
     }
   }
   await tokenStore.deleteTokens('google');
@@ -84,4 +114,4 @@ async function disconnect() {
   credentialsLoaded = false;
 }
 
-module.exports = { getAuthorizedClient, getAuthUrl, handleCallback, isConnected, disconnect };
+module.exports = { getAuthorizedClient, getAuthUrl, handleCallback, getStatus, disconnect };

@@ -1,0 +1,9 @@
+# Nooit naar Vercel uploaden: secrets en lokale gegevens.
+.env
+.env.*
+!.env.example
+tokens/
+node_modules/
+public/vendor/
+prompt.txt
+test/

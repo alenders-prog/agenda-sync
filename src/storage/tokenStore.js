@@ -9,6 +9,11 @@ const { getSupabase, isSupabaseConfigured } = require('../db/supabase');
 const { encrypt, decrypt, getKey } = require('./encryption');
 
 const TOKEN_DIR = path.join(__dirname, '..', '..', 'tokens');
+
+// Scheidt omgevingen die dezelfde database delen (bijv. lokaal vs. online):
+// met TOKEN_NAMESPACE=prod wordt "google" opgeslagen als "prod:google".
+const keyFor = (provider) =>
+  process.env.TOKEN_NAMESPACE ? `${process.env.TOKEN_NAMESPACE}:${provider}` : provider;
 const tokenPath = (provider) => path.join(TOKEN_DIR, `${provider}.json`);
 
 function serialize(tokens) {
@@ -25,7 +30,7 @@ async function loadTokens(provider) {
     const { data, error } = await getSupabase()
       .from('oauth_tokens')
       .select('data')
-      .eq('provider', provider)
+      .eq('provider', keyFor(provider))
       .maybeSingle();
     if (error) throw new Error(`Tokens lezen mislukt: ${error.message}`);
     return data ? deserialize(data.data) : null;
@@ -43,7 +48,7 @@ async function saveTokens(provider, tokens) {
     if (!getKey()) throw new Error('TOKEN_ENCRYPTION_KEY is verplicht bij opslag in Supabase.');
     const { error } = await getSupabase()
       .from('oauth_tokens')
-      .upsert({ provider, data: serialize(tokens), updated_at: new Date().toISOString() });
+      .upsert({ provider: keyFor(provider), data: serialize(tokens), updated_at: new Date().toISOString() });
     if (error) throw new Error(`Tokens opslaan mislukt: ${error.message}`);
     return;
   }
@@ -53,7 +58,7 @@ async function saveTokens(provider, tokens) {
 
 async function deleteTokens(provider) {
   if (isSupabaseConfigured()) {
-    const { error } = await getSupabase().from('oauth_tokens').delete().eq('provider', provider);
+    const { error } = await getSupabase().from('oauth_tokens').delete().eq('provider', keyFor(provider));
     if (error) throw new Error(`Tokens verwijderen mislukt: ${error.message}`);
     return;
   }

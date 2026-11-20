@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Afspraken Mariska</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/vendor/supabase.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <strong>Afspraken Mariska</strong>
+    <span id="who" hidden><span id="who-email"></span> · <button type="button" id="logout" class="link">Uitloggen</button></span>
+  </header>
+
+  <main class="page">
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <!-- Inloggen -->
+    <section id="login-section" hidden aria-labelledby="login-heading">
+      <h1 id="login-heading">Inloggen</h1>
+      <form id="login-form" class="card">
+        <label for="login-email">E-mailadres</label>
+        <input id="login-email" type="email" autocomplete="username" required>
+        <label for="login-password">Wachtwoord</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+        <p class="error" id="login-error" role="alert"></p>
+        <button type="submit" class="primary">Inloggen</button>
+      </form>
+    </section>
+
+    <!-- Na inloggen -->
+    <div id="app-section" hidden>
+      <section aria-labelledby="list-heading">
+        <div class="section-head">
+          <h1 id="list-heading">Geplande afspraken</h1>
+          <button type="button" id="refresh" class="secondary">Vernieuwen</button>
+        </div>
+        <p id="list-status" class="muted" role="status"></p>
+
+        <div class="search">
+          <label for="search" class="visually-hidden">Zoeken in geplande afspraken</label>
+          <input id="search" type="search" autocomplete="off"
+                 placeholder="Zoek op cliënt, notitie of datum (bijv. Janssens, 14 oktober)">
+          <p id="search-status" class="muted" role="status"></p>
+          <ul id="search-results" class="search-results" hidden></ul>
+        </div>
+
+        <!-- Weergave in de stijl van de Google-boekingspagina -->
+        <div class="gcal">
+          <div class="gcal-head">
+            <span class="gcal-title-wrap">
+              <span class="gcal-title">Een afspraak bekijken</span>
+              <button type="button" id="today" class="today">Vandaag</button>
+            </span>
+            <span class="gcal-tz" id="tz-label"></span>
+          </div>
+          <div class="gcal-body">
+            <div class="mini" aria-label="Maandoverzicht">
+              <div class="mini-head">
+                <span id="mini-month"></span>
+                <span>
+                  <button type="button" class="icon" id="mini-prev" aria-label="Vorige maand">&lsaquo;</button>
+                  <button type="button" class="icon" id="mini-next" aria-label="Volgende maand">&rsaquo;</button>
+                </span>
+              </div>
+              <div class="mini-grid" id="mini-grid"></div>
+            </div>
+            <div class="days">
+              <button type="button" class="icon" id="days-prev" aria-label="Vorige dag">&lsaquo;</button>
+              <div class="day-cols" id="day-cols"></div>
+              <button type="button" class="icon" id="days-next" aria-label="Volgende dag">&rsaquo;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="book-section" aria-labelledby="book-heading">
+        <h2 id="book-heading">Nieuwe afspraak</h2>
+        <p class="hint">Vul bij het boeken je eigen naam in, gebruik altijd <strong id="booker-email"></strong>
+          als e-mailadres en zet de cliënt(en) bij <strong>Namen klanten</strong>. Alleen zo verschijnt de
+          afspraak hierboven.
+          <button type="button" id="copy-email" class="secondary small">E-mailadres kopiëren</button>
+          <a id="booking-link" href="#" target="_blank" rel="noopener">Boekingspagina in nieuw tabblad openen</a></p>
+        <iframe id="booking-frame" title="Boekingspagina Google Agenda" loading="lazy"></iframe>
+      </section>
+
+      <section id="admin-section" hidden aria-labelledby="admin-heading">
+        <h2 id="admin-heading">Beheer</h2>
+        <div class="card">
+          <p>Google Agenda: <strong id="google-status">…</strong></p>
+          <button type="button" id="google-connect" class="secondary" hidden>Google Agenda koppelen</button>
+          <button type="button" id="google-disconnect" class="secondary" hidden>Google ontkoppelen</button>
+        </div>
+      </section>
+    </div>
+    <footer class="muted footer"><a href="/privacy.html">Privacyverklaring</a></footer>
+  </main>
+
+  <!-- Details van een afspraak -->
+  <dialog id="detail-dialog" aria-labelledby="detail-heading">
+    <h2 id="detail-heading">Afspraak</h2>
+    <p class="detail-when" id="detail-when"></p>
+    <p><span class="muted">Cliënt:</span> <strong id="detail-client"></strong></p>
+    <p class="notes" id="detail-notes" hidden></p>
+    <div class="actions">
+      <button type="button" id="detail-delete" class="danger">Verwijderen</button>
+      <span class="spacer"></span>
+      <button type="button" id="detail-close" class="secondary">Sluiten</button>
+      <button type="button" id="detail-edit" class="primary" autofocus>Wijzigen</button>
+    </div>
+  </dialog>
+
+  <!-- Bewerken -->
+  <dialog id="edit-dialog" aria-labelledby="edit-heading">
+    <form id="edit-form" method="dialog">
+      <h2 id="edit-heading">Afspraak wijzigen</h2>
+      <p class="muted" id="edit-when"></p>
+      <label for="edit-name">Naam cliënt</label>
+      <input id="edit-name" maxlength="100">
+      <label for="edit-notes">Notitie</label>
+      <textarea id="edit-notes" rows="4" maxlength="1000"></textarea>
+      <p class="error" id="edit-error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="edit-cancel" class="secondary">Sluiten</button>
+        <button type="submit" class="primary">Opslaan</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

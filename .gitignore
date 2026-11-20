@@ -18,3 +18,12 @@ npm-debug.log*
 *.log
 .DS_Store
 Thumbs.db
+
+# Gegenereerd bij npm install / build
+public/vendor/
+
+# Vercel
+.vercel/
+
+.vercel
+.env*

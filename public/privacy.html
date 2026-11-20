@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacyverklaring – Afspraken Mariska</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main class="page" style="max-width: 760px">
+    <h1>Privacyverklaring</h1>
+    <p class="muted">Afspraken Mariska (Agenda Sync) – Zorgzaam Scheiden</p>
+
+    <h2>Wat deze toepassing doet</h2>
+    <p>Met deze toepassing kunnen geautoriseerde medewerkers afspraken bekijken, aanvullen en
+      verwijderen die via de boekingspagina van Google Agenda zijn gemaakt in de agenda van
+      Mariska Noordam (Zorgzaam Scheiden). Nieuwe afspraken worden gemaakt via de boekingspagina
+      van Google zelf.</p>
+
+    <h2>Welke gegevens worden gebruikt</h2>
+    <ul>
+      <li><strong>Google Agenda:</strong> van afspraken waarbij de vaste boeker als gast is
+        uitgenodigd: datum, tijd, titel, naam van de cliënt(en) en een eventuele notitie.
+        Andere afspraken in de agenda worden niet getoond, opgeslagen of gewijzigd.</li>
+      <li><strong>Inloggegevens:</strong> het e-mailadres en wachtwoord van de medewerkers die
+        toegang hebben. Wachtwoorden worden versleuteld beheerd door Supabase.</li>
+      <li><strong>Koppelgegevens:</strong> de toegangssleutel (token) voor Google Agenda, versleuteld
+        opgeslagen (AES-256-GCM).</li>
+    </ul>
+
+    <h2>Gebruik van Google-gegevens</h2>
+    <p>De toepassing vraagt toegang tot Google Agenda uitsluitend om de hierboven beschreven
+      afspraken te tonen, aan te vullen en te verwijderen. Gegevens uit Google worden niet
+      verkocht, niet gedeeld met derden, niet gebruikt voor advertenties en niet gebruikt om
+      AI-modellen te trainen. Het gebruik voldoet aan de
+      <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+      inclusief de eisen voor beperkt gebruik (Limited Use).</p>
+
+    <h2>Opslag en beveiliging</h2>
+    <p>Afspraken blijven in Google Agenda staan; de toepassing bewaart geen kopie. De versleutelde
+      koppelgegevens en de accounts van medewerkers staan in een database van Supabase in de
+      Europese Unie. De toepassing draait bij Vercel. Verbindingen verlopen via HTTPS.</p>
+
+    <h2>Bewaartermijn en intrekken</h2>
+    <p>De koppeling met Google Agenda kan op elk moment worden verbroken via de beheerpagina of via
+      <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.
+      De koppelgegevens worden dan verwijderd.</p>
+
+    <h2>Contact</h2>
+    <p>Vragen over deze verklaring of over je gegevens: Zorgzaam Scheiden,
+      <a href="mailto:mariska@zorgzaamscheiden.nl">mariska@zorgzaamscheiden.nl</a>.</p>
+
+    <p class="muted">Laatst bijgewerkt: 28 september 2026</p>
+  </main>
+</body>
+</html>

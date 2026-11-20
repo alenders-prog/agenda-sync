@@ -11,10 +11,11 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
     "dev": "node --env-file-if-exists=.env --watch src/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build": "node scripts/copy-vendor.js",
+    "postinstall": "node scripts/copy-vendor.js"
   },
   "dependencies": {
-    "@azure/msal-node": "^7.0.0",
     "@supabase/supabase-js": "^2.117.2",
     "express": "^5.2.1",
     "google-auth-library": "^11.1.0"
