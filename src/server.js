@@ -3,6 +3,7 @@ const express = require('express');
 const { config, missingSettings } = require('./config');
 const apiRoutes = require('./routes/api');
 const googleAuthRoutes = require('./routes/googleAuth');
+const keepaliveRoutes = require('./routes/keepalive');
 
 const app = express();
 app.disable('x-powered-by');
@@ -24,6 +25,7 @@ app.get('/health', (req, res) => res.json({ status: 'ok' }));
 // aangemaakt door scripts/copy-vendor.js). Op Vercel serveert het CDN public/
 // en wordt dit genegeerd; de headers staan daar in vercel.json.
 app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: '10m' }));
+app.use(keepaliveRoutes); // vóór apiRoutes: geen login, wel CRON_SECRET
 app.use(apiRoutes);
 app.use(googleAuthRoutes);
 
