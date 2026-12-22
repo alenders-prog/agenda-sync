@@ -38,7 +38,11 @@ Afsprakentool voor **Mariska Noordam (Zorgzaam Scheiden)**. Een externe partij,
   `src/routes/googleAuth.js`, `src/google/appointments.js`, `src/storage/*`, `public/app.js`,
   `public/privacy.html`, `scripts/copy-vendor.js` (kopieert supabase-js bundel naar
   `public/vendor/`), `vercel.json` (headers), `.vercelignore`, `supabase/schema.sql`.
-- Tests: `npm test` (node:test, 15 tests).
+- Keepalive (22 dec 2026): Vercel Cron roept elke dag om 06:00 UTC `GET /api/keepalive` aan
+  (`src/routes/keepalive.js`, alleen met `CRON_SECRET`, env var in Vercel) en doet één telling op
+  `oauth_tokens`, zodat het Supabase-project niet wordt gepauzeerd als het naar een gratis organisatie gaat.
+  Handmatig: `vercel crons run /api/keepalive` (in PowerShell; Git Bash verminkt het pad).
+- Tests: `npm test` (node:test, 16 tests).
 
 ## Omgevingen
 
